@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cadastro de Endereço</title>
+    </head>
+
+<body>
+    <h1>Cadastro de Endereço</h1>
+    <h3>Informe:</h3>
+    <form>
+        <p>
+            <label for="cep">CEP</label>
+            <input id="cep" type="number" maxlength="8" name="cep" onblur="buscarEndereco()">
+        </p>
+
+        <p>
+            <label for="rua">Rua</label>
+            <input id="rua" type="text" name="rua">
+        </p>
+
+        <p>
+            <label for="bairro">Bairro</label>
+            <input id="bairro" type="text" name="bairro">
+        </p>
+
+        <p>
+            <label for="cidade">Cidade</label>
+            <input id="cidade" type="text" name="cidade">
+        </p>
+
+        <p>
+            <label for="estado">Estado</label>
+            <input id="estado" type="text" name="estado">
+        </p>
+    </form>
+
+    <script>
+        // Função que será chamada quando o campo CEP perder o foco (evento onblur)
+        function buscarEndereco() {
+            // 1. Obtém o elemento do input CEP
+            const inputCep = document.getElementById('cep');
+            // 2. Obtém o valor do CEP e remove quaisquer caracteres não numéricos
+            const cep = inputCep.value.replace(/\D/g, ''); // Garante que apenas dígitos sejam considerados
+
+            // 3. Verifica se o CEP tem o tamanho correto (8 dígitos)
+            if (cep.length !== 8) {
+                console.log("CEP inválido. Digite 8 dígitos.");
+                return; // Sai da função se o CEP não for válido
+            }
+
+            // 4. Constrói a URL da API
+            const url = "https://viacep.com.br/ws/" + cep + "/json/";
+            
+            console.log(`Buscando endereço para o CEP: ${cep}`); // Log do CEP antes da requisição
+
+            // 5. Faz a requisição
+            fetch(url)
+                .then(response => response.json())
+                .then(data => {
+                    // 6. O objeto de dados (JSON) retornado pela API aparece aqui no console
+                    console.log("Dados do endereço recebidos:", data);
+
+                    // **Bônus:** Preenchendo os outros campos (se os dados existirem)
+                    if (!data.erro) {
+                        document.getElementById('rua').value = data.logradouro || '';
+                        document.getElementById('bairro').value = data.bairro || '';
+                        document.getElementById('cidade').value = data.localidade || '';
+                        document.getElementById('estado').value = data.uf || '';
+                    } else {
+                        console.log("CEP não encontrado.");
+                        // Limpar os campos em caso de erro
+                        document.getElementById('rua').value = '';
+                        document.getElementById('bairro').value = '';
+                        document.getElementById('cidade').value = '';
+                        document.getElementById('estado').value = '';
+                    }
+                })
+                .catch(error => console.error("Erro na busca do CEP:", error));
+        }
+    </script>
+</body>
+
+</html>
